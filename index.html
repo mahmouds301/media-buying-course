@@ -682,6 +682,9 @@
   // ---- CONFIG: replace with the real WhatsApp number (international format, no + or leading 0) ----
   const WHATSAPP_NUMBER = "20XXXXXXXXXX"; // e.g. Egyptian 010xxxxxxxx -> "201xxxxxxxx"
 
+  // ---- CONFIG: paste the Google Apps Script Web App URL here once deployed (see setup notes) ----
+  const SHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbzXi_X4nHT_TNranW1qrjNBXTq-bxikauNJzziyY9cTE52pUtrlJRH666n3zk-uobQ7/exec";
+
   function toggleDay(btn){
     const day = btn.closest('.day');
     const wasOpen = day.classList.contains('open');
@@ -715,6 +718,16 @@
     if(level) message += `\nمستواي: ${level}`;
 
     const waLink = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+
+    // Log the lead to Google Sheets in parallel (fails silently if not configured yet)
+    if (SHEET_WEBHOOK_URL && !SHEET_WEBHOOK_URL.includes('PASTE_')) {
+      fetch(SHEET_WEBHOOK_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: {'Content-Type': 'text/plain'},
+        body: JSON.stringify({name, phone, email, level})
+      }).catch(() => {});
+    }
 
     msgBox.textContent = 'تمام! هيتفتح واتساب دلوقتي علشان تأكد حجزك 👍';
     msgBox.className = 'form-msg show success';
